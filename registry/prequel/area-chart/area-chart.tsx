@@ -314,6 +314,10 @@ export function AreaChart({
     if (!el) return;
     const update = () => {
       const rect = el.getBoundingClientRect();
+      /* Ignore a 0×0 box while the container is still being laid out: a
+         geometry built from a zero width made the SVG hit area negative and
+         React logged an invalid `width` attribute. */
+      if (rect.width <= 0 || rect.height <= 0) return;
       setSize((prev) =>
         prev && prev.width === rect.width && prev.height === rect.height
           ? prev
