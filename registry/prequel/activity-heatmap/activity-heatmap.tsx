@@ -204,7 +204,11 @@ export function ActivityHeatmap({
   const chartRef = useRef<HTMLDivElement>(null);
 
   const inView = useInView(cardRef, { once: true, margin: "-10% 0px" });
-  const reduce = Boolean(useReducedMotion());
+  /* Apply reduced motion after hydration so the server and first client render agree. */
+  const prefersReduce = Boolean(useReducedMotion());
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = mounted && prefersReduce;
   const show = inView;
 
   const [size, setSize] = useState<{ width: number } | null>(null);

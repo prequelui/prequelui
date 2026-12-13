@@ -84,7 +84,11 @@ export function CtaSection({
   const ref = useRef<HTMLElement>(null);
   const titleId = useId();
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
-  const reduce = Boolean(useReducedMotion());
+  const prefersReduce = Boolean(useReducedMotion());
+  /* Apply the media preference after hydration so the server and the first client render agree. */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = mounted && prefersReduce;
   const opened = inView || reduce;
 
   const [copied, setCopied] = useState(false);
@@ -104,8 +108,11 @@ export function CtaSection({
     }
   };
 
+  /* The initial state is identical on the server and the client: `useReducedMotion` flips after
+     hydration, and branching on it here caused a hydration mismatch. Reduced motion only changes
+     the duration, so the final state still appears instantly. */
   const reveal = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 14 },
+    initial: { opacity: 0, y: 14 },
     animate: opened ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 },
     transition: {
       duration: reduce ? 0 : 0.6,
@@ -251,11 +258,9 @@ export function CtaSection({
                     <AnimatePresence initial={false} mode="wait">
                       <motion.span
                         key={copied ? "check" : "copy"}
-                        initial={reduce ? false : { opacity: 0, scale: 0.6 }}
+                        initial={{ opacity: 0, scale: 0.6 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        exit={
-                          reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6 }
-                        }
+                        exit={{ opacity: 0, scale: 0.6 }}
                         transition={{
                           duration: reduce ? 0 : 0.16,
                           ease: EASE,

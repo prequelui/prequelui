@@ -164,7 +164,11 @@ export function LiveFeed({
 }: LiveFeedProps) {
   const ref = useRef<HTMLElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
-  const reduce = Boolean(useReducedMotion());
+  /* Apply reduced motion after hydration so the server and first client render agree. */
+  const prefersReduce = Boolean(useReducedMotion());
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = mounted && prefersReduce;
   const show = inView;
 
   const safeMax = Math.max(1, maxItems);

@@ -186,7 +186,13 @@ export function StatTicker({
 }: StatTickerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
-  const reduce = Boolean(useReducedMotion());
+  const prefersReduce = Boolean(useReducedMotion());
+  /* `useReducedMotion` resolves after mount. Branching on it during the first render swapped the
+     markup (static vs scrolling copy) and broke hydration; the media preference is applied one
+     effect later instead, so the server and the first client render agree. */
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const reduce = mounted && prefersReduce;
   const show = inView;
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
