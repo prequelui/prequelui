@@ -40,7 +40,7 @@ export type DialogProps = {
 
 export function Dialog({
   className,
-  title = "Danger zone",
+  title = "Workspace settings",
   description = "These actions affect everyone in Northwind Labs.",
   members = 8,
   projects = 42,
