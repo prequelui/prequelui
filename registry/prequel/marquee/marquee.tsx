@@ -40,6 +40,10 @@ export type MarqueeLogo = {
   name: string;
   /** A small geometric mark drawn beside the wordmark. */
   mark?: MarqueeMark;
+  /** Optional SVG path for a real brand mark (24x24), rendered instead of the geometric mark. */
+  brandPath?: string;
+  brandColor?: string;
+  brandEvenOdd?: boolean;
 };
 
 export type MarqueeProps = {
@@ -170,7 +174,24 @@ function LogoItem({
           : "min-w-[168px] justify-center px-4 sm:min-w-[184px]"
       )}
     >
-      <LogoMark shape={logo.mark ?? "orbit"} />
+      {logo.brandPath ? (
+        <span
+          className="inline-grid h-[18px] w-[18px] shrink-0 place-items-center"
+          style={{ color: logo.brandColor ?? "currentColor" }}
+        >
+          <svg
+            aria-hidden="true"
+            focusable="false"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="size-full"
+          >
+            <path d={logo.brandPath} fillRule={logo.brandEvenOdd ? "evenodd" : "nonzero"} />
+          </svg>
+        </span>
+      ) : (
+        <LogoMark shape={logo.mark ?? "orbit"} />
+      )}
       <span className="whitespace-nowrap text-[13px] font-medium tracking-[-0.01em]">
         {logo.name}
       </span>
